@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Fetch Project</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        #search {
+            width: 300px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        .user-card {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        .loading {
+            font-size: 20px;
+            font-weight: bold;
+            color: blue;
+        }
+        .error {
+            font-size: 18px;
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🌐 Fetch Users From Public API</h2>
+
+    <!-- Search Filter -->
+    <input type="text" id="search" placeholder="Search user by name...">
+
+    <div id="status"></div>
+    <div id="users"></div>
+
+    <script>
+        const API_URL = "https://jsonplaceholder.typicode.com/users";
+
+        const usersContainer = document.getElementById("users");
+        const statusDiv = document.getElementById("status");
+        const searchInput = document.getElementById("search");
+
+        async function fetchUsers() {
+            try {
+                statusDiv.innerHTML = `<p class="loading">Loading users...</p>`;
+
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch data");
+                }
+
+                const data = await response.json();
+                statusDiv.innerHTML = "";
+                displayUsers(data);
+
+                // Search filter
+                searchInput.addEventListener("input", () => {
+                    const filtered = data.filter(user =>
+                        user.name.toLowerCase().includes(searchInput.value.toLowerCase())
+                    );
+                    displayUsers(filtered);
+                });
+
+            } catch (error) {
+                statusDiv.innerHTML = `<p class="error">${error.message}</p>`;
+            }
+        }
+
+        function displayUsers(users) {
+            usersContainer.innerHTML = "";
+
+            if (users.length === 0) {
+                usersContainer.innerHTML = "<p>No users found.</p>";
+                return;
+            }
+
+            users.forEach(user => {
+                const card = document.createElement("div");
+                card.className = "user-card";
+                card.innerHTML = `
+                    <h3>${user.name}</h3>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>City:</strong> ${user.address.city}</p>
+                    <p><strong>Phone:</strong> ${user.phone}</p>
+                `;
+                usersContainer.appendChild(card);
+            });
+        }
+
+        fetchUsers();
+    </script>
+
+</body>
+</html>
